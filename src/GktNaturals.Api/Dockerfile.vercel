@@ -1,0 +1,21 @@
+# Container image for Vercel Functions (container runtime).
+# Vercel builds this file and sends all traffic for the project to it.
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY GktNaturals.Api.csproj ./
+RUN dotnet restore GktNaturals.Api.csproj
+COPY . ./
+RUN dotnet publish GktNaturals.Api.csproj -c Release --no-restore -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app/publish ./
+
+# Vercel sends traffic to 8080 unless PORT is overridden in project settings.
+ENV PORT=8080 \
+    ASPNETCORE_ENVIRONMENT=Production \
+    DOTNET_EnableDiagnostics=0
+
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "GktNaturals.Api.dll"]

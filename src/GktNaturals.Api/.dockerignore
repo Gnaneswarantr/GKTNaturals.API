@@ -1,0 +1,6 @@
+bin/
+obj/
+.freebuff/
+.vs/
+*.user
+appsettings.Development.json
